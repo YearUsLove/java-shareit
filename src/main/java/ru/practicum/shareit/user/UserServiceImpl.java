@@ -23,15 +23,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDto update(Long id, UserDto dto) {
+    public UserDto update(Long id, UserUpdateDto dto) {
         User user = getEntity(id);
+
+        // 1) Сначала проверка на конфликт — до любых мутаций
+        if (dto.getEmail() != null && !dto.getEmail().isBlank()
+                && repository.existsByEmailAndIdNot(dto.getEmail(), id)) {
+            throw new ConflictException("Email already in use: " + dto.getEmail());
+        }
+
+        // 2) Только после успешной проверки — мутации
         if (dto.getName() != null && !dto.getName().isBlank()) {
             user.setName(dto.getName());
         }
         if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
-            if (repository.existsByEmailAndIdNot(dto.getEmail(), id)) {
-                throw new ConflictException("Email already in use: " + dto.getEmail());
-            }
             user.setEmail(dto.getEmail());
         }
         repository.update(user);

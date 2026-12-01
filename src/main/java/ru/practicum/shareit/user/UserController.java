@@ -26,7 +26,8 @@ public class UserController {
     }
 
     @PatchMapping("/{userId}")
-    public UserDto update(@PathVariable Long userId, @RequestBody UserDto dto) {
+    public UserDto update(@PathVariable Long userId,
+                          @Valid @RequestBody UserUpdateDto dto) {
         return userService.update(userId, dto);
     }
 

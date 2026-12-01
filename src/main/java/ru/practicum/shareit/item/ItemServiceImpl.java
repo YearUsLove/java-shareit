@@ -45,16 +45,19 @@ public class ItemServiceImpl implements ItemService {
             throw new NotFoundException("Item with id " + itemId + " not found for user " + userId);
         }
 
+        // 1) Сначала валидация — до любых мутаций
+        if (dto.getName() != null && dto.getName().isBlank()) {
+            throw new ValidationException("Name cannot be blank");
+        }
+        if (dto.getDescription() != null && dto.getDescription().isBlank()) {
+            throw new ValidationException("Description cannot be blank");
+        }
+
+        // 2) Только после успешной валидации — применяем изменения
         if (dto.getName() != null) {
-            if (dto.getName().isBlank()) {
-                throw new ValidationException("Name cannot be blank");
-            }
             item.setName(dto.getName());
         }
         if (dto.getDescription() != null) {
-            if (dto.getDescription().isBlank()) {
-                throw new ValidationException("Description cannot be blank");
-            }
             item.setDescription(dto.getDescription());
         }
         if (dto.getAvailable() != null) {
