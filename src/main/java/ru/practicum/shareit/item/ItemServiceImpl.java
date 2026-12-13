@@ -72,7 +72,7 @@ public class ItemServiceImpl implements ItemService {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Item with id " + itemId + " not found"));
         LocalDateTime now = LocalDateTime.now();
-        List<Booking> last = bookingRepository.findLastBooking(itemId, now);
+        List<Booking> last = bookingRepository.findLastBooking(itemId, now.minusSeconds(10));
         List<Booking> next = bookingRepository.findNextBooking(itemId, now);
         return ItemResponseDto.builder()
                 .id(item.getId())
@@ -92,7 +92,7 @@ public class ItemServiceImpl implements ItemService {
         userService.getEntity(userId);
         LocalDateTime now = LocalDateTime.now();
         return itemRepository.findAllByOwnerId(userId).stream().map(item -> {
-            List<Booking> last = bookingRepository.findLastBooking(item.getId(), now);
+            List<Booking> last = bookingRepository.findLastBooking(item.getId(), now.minusSeconds(10));
             List<Booking> next = bookingRepository.findNextBooking(item.getId(), now);
             return ItemWithBookingsDto.builder()
                     .id(item.getId())
