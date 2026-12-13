@@ -32,7 +32,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("select b from Booking b " +
            "where b.item.id = ?1 and b.status = 'APPROVED' " +
-           "  and b.start < ?2 order by b.start desc")
+           "  and b.end < ?2 order by b.end desc")
     List<Booking> findLastBooking(Long itemId, LocalDateTime now);
 
     @Query("select b from Booking b " +
