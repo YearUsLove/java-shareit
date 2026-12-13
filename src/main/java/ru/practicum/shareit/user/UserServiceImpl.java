@@ -39,7 +39,7 @@ public class UserServiceImpl implements UserService {
         if (dto.getEmail() != null && !dto.getEmail().isBlank()) {
             user.setEmail(dto.getEmail());
         }
-        repository.update(user);
+        repository.save(user);
         return UserMapper.toUserDto(user);
     }
 
