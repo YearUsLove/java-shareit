@@ -16,5 +16,7 @@ public class ItemResponseDto {
     private String name;
     private String description;
     private Boolean available;
+    private BookingShortDto lastBooking;
+    private BookingShortDto nextBooking;
     private List<CommentResponseDto> comments;
 }

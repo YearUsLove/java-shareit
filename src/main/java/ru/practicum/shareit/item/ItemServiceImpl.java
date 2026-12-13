@@ -71,11 +71,18 @@ public class ItemServiceImpl implements ItemService {
     public ItemResponseDto getById(Long itemId) {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Item with id " + itemId + " not found"));
+        LocalDateTime now = LocalDateTime.now();
+        List<Booking> last = bookingRepository.findLastBooking(itemId, now);
+        List<Booking> next = bookingRepository.findNextBooking(itemId, now);
         return ItemResponseDto.builder()
                 .id(item.getId())
                 .name(item.getName())
                 .description(item.getDescription())
                 .available(item.getAvailable())
+                .lastBooking(last.isEmpty() ? null :
+                        new BookingShortDto(last.get(0).getId(), last.get(0).getBooker().getId()))
+                .nextBooking(next.isEmpty() ? null :
+                        new BookingShortDto(next.get(0).getId(), next.get(0).getBooker().getId()))
                 .comments(toComments(commentRepository.findAllByItemId(itemId)))
                 .build();
     }
