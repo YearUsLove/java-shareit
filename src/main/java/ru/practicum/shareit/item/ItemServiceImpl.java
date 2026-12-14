@@ -72,7 +72,7 @@ public class ItemServiceImpl implements ItemService {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Item with id " + itemId + " not found"));
         LocalDateTime now = LocalDateTime.now();
-        List<Booking> last = bookingRepository.findLastBooking(itemId, now.minusSeconds(10));
+        List<Booking> last = bookingRepository.findLastBooking(itemId, now);
         List<Booking> next = bookingRepository.findNextBooking(itemId, now);
         return ItemResponseDto.builder()
                 .id(item.getId())
@@ -80,9 +80,11 @@ public class ItemServiceImpl implements ItemService {
                 .description(item.getDescription())
                 .available(item.getAvailable())
                 .lastBooking(last.isEmpty() ? null :
-                        new BookingShortDto(last.get(0).getId(), last.get(0).getBooker().getId()))
+                        new BookingShortDto(last.get(0).getId(), last.get(0).getBooker().getId(),
+                                last.get(0).getStart(), last.get(0).getEnd()))
                 .nextBooking(next.isEmpty() ? null :
-                        new BookingShortDto(next.get(0).getId(), next.get(0).getBooker().getId()))
+                        new BookingShortDto(next.get(0).getId(), next.get(0).getBooker().getId(),
+                                next.get(0).getStart(), next.get(0).getEnd()))
                 .comments(toComments(commentRepository.findAllByItemId(itemId)))
                 .build();
     }
@@ -92,7 +94,7 @@ public class ItemServiceImpl implements ItemService {
         userService.getEntity(userId);
         LocalDateTime now = LocalDateTime.now();
         return itemRepository.findAllByOwnerId(userId).stream().map(item -> {
-            List<Booking> last = bookingRepository.findLastBooking(item.getId(), now.minusSeconds(10));
+            List<Booking> last = bookingRepository.findLastBooking(item.getId(), now);
             List<Booking> next = bookingRepository.findNextBooking(item.getId(), now);
             return ItemWithBookingsDto.builder()
                     .id(item.getId())
@@ -100,9 +102,11 @@ public class ItemServiceImpl implements ItemService {
                     .description(item.getDescription())
                     .available(item.getAvailable())
                     .lastBooking(last.isEmpty() ? null :
-                            new BookingShortDto(last.get(0).getId(), last.get(0).getBooker().getId()))
+                            new BookingShortDto(last.get(0).getId(), last.get(0).getBooker().getId(),
+                                    last.get(0).getStart(), last.get(0).getEnd()))
                     .nextBooking(next.isEmpty() ? null :
-                            new BookingShortDto(next.get(0).getId(), next.get(0).getBooker().getId()))
+                            new BookingShortDto(next.get(0).getId(), next.get(0).getBooker().getId(),
+                                    next.get(0).getStart(), next.get(0).getEnd()))
                     .comments(toComments(commentRepository.findAllByItemId(item.getId())))
                     .build();
         }).toList();
