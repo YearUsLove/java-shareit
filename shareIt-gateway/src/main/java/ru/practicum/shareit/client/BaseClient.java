@@ -51,6 +51,14 @@ public class BaseClient {
         }
         HttpEntity<T> request = new HttpEntity<>(body, headers);
         String fullUrl = serverUrl + path;
-        return (ResponseEntity<Object>) (ResponseEntity<?>) rest.exchange(fullUrl, method, request, Map.class, parameters == null ? Map.of() : parameters);
+        try {
+            return (ResponseEntity<Object>) (ResponseEntity<?>) rest.exchange(fullUrl, method, request, Map.class, parameters == null ? Map.of() : parameters);
+        } catch (org.springframework.web.client.HttpStatusCodeException e) {
+            byte[] errorBody = e.getResponseBodyAsString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            return ResponseEntity.status(e.getStatusCode())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .contentLength(errorBody.length)
+                    .body(errorBody);
+        }
     }
 }

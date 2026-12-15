@@ -1,0 +1,23 @@
+package ru.practicum.shareit.booking.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class BookingRequestDto {
+
+    @NotNull(message = "itemId must not be null")
+    private Long itemId;
+
+    @NotNull(message = "start must not be null")
+    private LocalDateTime start;
+
+    @NotNull(message = "end must not be null")
+    private LocalDateTime end;
+}
