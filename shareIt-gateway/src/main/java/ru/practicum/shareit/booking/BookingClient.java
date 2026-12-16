@@ -17,8 +17,8 @@ public class BookingClient extends BaseClient {
         super(restTemplate, serverUrl);
     }
 
-    public ResponseEntity<Object> getBookings(long userId, String state) {
-        return get(API_PREFIX + "?state=" + state, userId);
+    public ResponseEntity<Object> getBookings(long userId, String state, int from, int size) {
+        return get(API_PREFIX + "?state=" + state + "&from=" + from + "&size=" + size, userId);
     }
 
     public ResponseEntity<Object> getBooking(long userId, Long bookingId) {
@@ -33,7 +33,7 @@ public class BookingClient extends BaseClient {
         return patch(API_PREFIX + "/" + bookingId + "?approved=" + approved, userId, null);
     }
 
-    public ResponseEntity<Object> getBookingsByOwner(long userId, String state) {
-        return get(API_PREFIX + "/owner?state=" + state, userId);
+    public ResponseEntity<Object> getBookingsByOwner(long userId, String state, int from, int size) {
+        return get(API_PREFIX + "/owner?state=" + state + "&from=" + from + "&size=" + size, userId);
     }
 }

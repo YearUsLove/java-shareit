@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.booking.dto.*;
 import ru.practicum.shareit.booking.model.Status;
-import ru.practicum.shareit.exception.ForbiddenException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.item.ItemRepository;
@@ -61,7 +60,7 @@ public class BookingServiceImpl implements BookingService {
         Booking b = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new NotFoundException("Booking " + bookingId + " not found"));
         if (!b.getItem().getOwner().getId().equals(userId)) {
-            throw new ForbiddenException("Only owner can approve");
+            throw new NotFoundException("Booking " + bookingId + " not found");
         }
         if (b.getStatus() != Status.WAITING) {
             throw new ValidationException("Booking is not WAITING");
@@ -81,7 +80,8 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public List<BookingResponseDto> getAllByBooker(Long userId, BookingState state) {
+    public List<BookingResponseDto> getAllByBooker(Long userId, BookingState state, Integer from, Integer size) {
+        validatePagination(from, size);
         userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
         LocalDateTime now = LocalDateTime.now();
@@ -93,11 +93,12 @@ public class BookingServiceImpl implements BookingService {
             case WAITING -> bookingRepository.findByBookerIdAndStatus(userId, Status.WAITING, DESC_START);
             case REJECTED -> bookingRepository.findByBookerIdAndStatus(userId, Status.REJECTED, DESC_START);
         };
-        return list.stream().map(this::toDto).toList();
+        return list.stream().skip(from).limit(size).map(this::toDto).toList();
     }
 
     @Override
-    public List<BookingResponseDto> getAllByOwner(Long userId, BookingState state) {
+    public List<BookingResponseDto> getAllByOwner(Long userId, BookingState state, Integer from, Integer size) {
+        validatePagination(from, size);
         userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
         LocalDateTime now = LocalDateTime.now();
@@ -109,7 +110,13 @@ public class BookingServiceImpl implements BookingService {
             case WAITING -> bookingRepository.findByItemOwnerIdAndStatus(userId, Status.WAITING, DESC_START);
             case REJECTED -> bookingRepository.findByItemOwnerIdAndStatus(userId, Status.REJECTED, DESC_START);
         };
-        return list.stream().map(this::toDto).toList();
+        return list.stream().skip(from).limit(size).map(this::toDto).toList();
+    }
+
+    private void validatePagination(Integer from, Integer size) {
+        if (from == null || size == null || from < 0 || size <= 0) {
+            throw new ValidationException("Invalid pagination parameters");
+        }
     }
 
     private BookingResponseDto toDto(Booking b) {

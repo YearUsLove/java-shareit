@@ -30,8 +30,9 @@ public class ItemController {
     }
 
     @GetMapping("/{itemId}")
-    public ItemResponseDto getById(@PathVariable Long itemId) {
-        return itemService.getById(itemId);
+    public ItemResponseDto getById(@PathVariable Long itemId,
+                                   @RequestHeader(value = HEADER, required = false) Long userId) {
+        return itemService.getById(itemId, userId);
     }
 
     @GetMapping

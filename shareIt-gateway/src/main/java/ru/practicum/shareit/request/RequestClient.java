@@ -25,8 +25,8 @@ public class RequestClient extends BaseClient {
         return get(API_PREFIX, userId);
     }
 
-    public ResponseEntity<Object> getAll(Long userId) {
-        return get(API_PREFIX + "/all", userId);
+    public ResponseEntity<Object> getAll(Long userId, Integer from, Integer size) {
+        return get(API_PREFIX + "/all?from=" + from + "&size=" + size, userId);
     }
 
     public ResponseEntity<Object> getById(Long userId, Long requestId) {

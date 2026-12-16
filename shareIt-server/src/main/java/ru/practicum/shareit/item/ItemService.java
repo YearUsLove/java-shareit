@@ -10,7 +10,7 @@ public interface ItemService {
 
     ItemDto update(Long userId, Long itemId, ItemDto dto);
 
-    ItemResponseDto getById(Long itemId);
+    ItemResponseDto getById(Long itemId, Long userId);
 
     List<ItemWithBookingsDto> getByOwner(Long userId);
 

@@ -4,6 +4,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.practicum.shareit.request.dto.ItemRequestDto;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/requests")
@@ -14,7 +17,7 @@ public class RequestController {
 
     @PostMapping
     public ResponseEntity<Object> create(@RequestHeader(HEADER) Long userId,
-                                         @Valid @RequestBody Object dto) {
+                                         @Valid @RequestBody ItemRequestDto dto) {
         return requestClient.create(userId, dto);
     }
 
@@ -24,8 +27,14 @@ public class RequestController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<Object> getAll(@RequestHeader(HEADER) Long userId) {
-        return requestClient.getAll(userId);
+    public ResponseEntity<Object> getAll(@RequestHeader(HEADER) Long userId,
+                                         @RequestParam(defaultValue = "0") Integer from,
+                                         @RequestParam(defaultValue = "20") Integer size) {
+        if (from < 0 || size <= 0) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", "Invalid pagination parameters"));
+        }
+        return requestClient.getAll(userId, from, size);
     }
 
     @GetMapping("/{requestId}")

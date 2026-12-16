@@ -26,8 +26,10 @@ public class ItemRequestController {
     }
 
     @GetMapping("/all")
-    public List<ItemRequestDto> getAll(@RequestHeader(HEADER) Long userId) {
-        return requestService.getAll(userId);
+    public List<ItemRequestDto> getAll(@RequestHeader(HEADER) Long userId,
+                                       @RequestParam(defaultValue = "0") Integer from,
+                                       @RequestParam(defaultValue = "20") Integer size) {
+        return requestService.getAll(userId, from, size);
     }
 
     @GetMapping("/{requestId}")

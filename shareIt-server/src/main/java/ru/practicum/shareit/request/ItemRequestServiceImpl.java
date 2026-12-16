@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.exception.NotFoundException;
+import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.request.dto.ItemRequestDto;
 import ru.practicum.shareit.request.model.ItemRequest;
@@ -42,11 +43,14 @@ public class ItemRequestServiceImpl implements ItemRequestService {
     }
 
     @Override
-    public List<ItemRequestDto> getAll(Long userId) {
+    public List<ItemRequestDto> getAll(Long userId, Integer from, Integer size) {
+        if (from == null || size == null || from < 0 || size <= 0) {
+            throw new ValidationException("Invalid pagination parameters");
+        }
         userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
         return requestRepository.findAllByRequestorIdNotOrderByCreatedDesc(userId)
-                .stream().map(this::toDto).toList();
+                .stream().skip(from).limit(size).map(this::toDto).toList();
     }
 
     @Override
@@ -63,7 +67,9 @@ public class ItemRequestServiceImpl implements ItemRequestService {
                 .map(i -> ItemRequestDto.ItemShortDto.builder()
                         .id(i.getId())
                         .name(i.getName())
-                        .ownerId(i.getOwner().getId())
+                        .description(i.getDescription())
+                        .available(i.getAvailable())
+                        .requestId(req.getId())
                         .build())
                 .toList();
         return ItemRequestDto.builder()

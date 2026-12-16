@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.practicum.shareit.item.dto.CommentDto;
+import ru.practicum.shareit.item.dto.ItemDto;
 
 @RestController
 @RequestMapping("/items")
@@ -14,7 +16,7 @@ public class ItemController {
 
     @PostMapping
     public ResponseEntity<Object> create(@RequestHeader(HEADER) Long userId,
-                                         @Valid @RequestBody Object dto) {
+                                         @Valid @RequestBody ItemDto dto) {
         return itemClient.create(userId, dto);
     }
 
@@ -26,8 +28,9 @@ public class ItemController {
     }
 
     @GetMapping("/{itemId}")
-    public ResponseEntity<Object> getById(@PathVariable Long itemId) {
-        return itemClient.getById(itemId);
+    public ResponseEntity<Object> getById(@RequestHeader(value = HEADER, required = false) Long userId,
+                                          @PathVariable Long itemId) {
+        return itemClient.getById(itemId, userId);
     }
 
     @GetMapping
@@ -43,7 +46,7 @@ public class ItemController {
     @PostMapping("/{itemId}/comment")
     public ResponseEntity<Object> addComment(@RequestHeader(HEADER) Long userId,
                                              @PathVariable Long itemId,
-                                             @Valid @RequestBody Object dto) {
+                                             @Valid @RequestBody CommentDto dto) {
         return itemClient.addComment(userId, itemId, dto);
     }
 }

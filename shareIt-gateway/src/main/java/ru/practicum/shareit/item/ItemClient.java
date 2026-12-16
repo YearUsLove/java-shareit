@@ -25,8 +25,8 @@ public class ItemClient extends BaseClient {
         return patch(API_PREFIX + "/" + itemId, userId, dto);
     }
 
-    public ResponseEntity<Object> getById(Long itemId) {
-        return get(API_PREFIX + "/" + itemId, null);
+    public ResponseEntity<Object> getById(Long itemId, Long userId) {
+        return get(API_PREFIX + "/" + itemId, userId);
     }
 
     public ResponseEntity<Object> getByOwner(Long userId) {

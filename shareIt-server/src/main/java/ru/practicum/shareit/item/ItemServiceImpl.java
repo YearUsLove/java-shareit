@@ -76,12 +76,13 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public ItemResponseDto getById(Long itemId) {
+    public ItemResponseDto getById(Long itemId, Long userId) {
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Item with id " + itemId + " not found"));
+        boolean isOwner = userId != null && item.getOwner().getId().equals(userId);
         LocalDateTime now = LocalDateTime.now();
-        List<Booking> last = bookingRepository.findLastBooking(itemId, now, now.minusSeconds(5));
-        List<Booking> next = bookingRepository.findNextBooking(itemId, now);
+        List<Booking> last = isOwner ? bookingRepository.findLastBooking(itemId, now) : List.of();
+        List<Booking> next = isOwner ? bookingRepository.findNextBooking(itemId, now) : List.of();
         return ItemResponseDto.builder()
                 .id(item.getId())
                 .name(item.getName())
@@ -101,8 +102,8 @@ public class ItemServiceImpl implements ItemService {
     public List<ItemWithBookingsDto> getByOwner(Long userId) {
         userService.getEntity(userId);
         LocalDateTime now = LocalDateTime.now();
-        return itemRepository.findAllByOwnerId(userId).stream().map(item -> {
-            List<Booking> last = bookingRepository.findLastBooking(item.getId(), now, now.minusSeconds(5));
+        return itemRepository.findAllByOwnerIdOrderByIdAsc(userId).stream().map(item -> {
+            List<Booking> last = bookingRepository.findLastBooking(item.getId(), now);
             List<Booking> next = bookingRepository.findNextBooking(item.getId(), now);
             return ItemWithBookingsDto.builder()
                     .id(item.getId())

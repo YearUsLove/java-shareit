@@ -21,6 +21,8 @@ public class ItemRequestDto {
     public static class ItemShortDto {
         private Long id;
         private String name;
-        private Long ownerId;
+        private String description;
+        private Boolean available;
+        private Long requestId;
     }
 }

@@ -5,6 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.shareit.booking.dto.BookingRequestDto;
+import ru.practicum.shareit.booking.dto.BookingState;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/bookings")
@@ -34,13 +37,37 @@ public class BookingController {
 
     @GetMapping
     public ResponseEntity<Object> getAllByBooker(@RequestHeader(HEADER) Long userId,
-                                                 @RequestParam(defaultValue = "ALL") String state) {
-        return bookingClient.getBookings(userId, state);
+                                                 @RequestParam(defaultValue = "ALL") String state,
+                                                 @RequestParam(defaultValue = "0") Integer from,
+                                                 @RequestParam(defaultValue = "20") Integer size) {
+        try {
+            BookingState.valueOf(state);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", "Unknown state: " + state));
+        }
+        if (from < 0 || size <= 0) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", "Invalid pagination parameters"));
+        }
+        return bookingClient.getBookings(userId, state, from, size);
     }
 
     @GetMapping("/owner")
     public ResponseEntity<Object> getAllByOwner(@RequestHeader(HEADER) Long userId,
-                                                @RequestParam(defaultValue = "ALL") String state) {
-        return bookingClient.getBookingsByOwner(userId, state);
+                                                @RequestParam(defaultValue = "ALL") String state,
+                                                @RequestParam(defaultValue = "0") Integer from,
+                                                @RequestParam(defaultValue = "20") Integer size) {
+        try {
+            BookingState.valueOf(state);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", "Unknown state: " + state));
+        }
+        if (from < 0 || size <= 0) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", "Invalid pagination parameters"));
+        }
+        return bookingClient.getBookingsByOwner(userId, state, from, size);
     }
 }

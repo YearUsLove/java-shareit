@@ -12,13 +12,13 @@ public class UserController {
     private final UserClient userClient;
 
     @PostMapping
-    public ResponseEntity<Object> create(@Valid @RequestBody Object dto) {
+    public ResponseEntity<Object> create(@Valid @RequestBody ru.practicum.shareit.user.UserDto dto) {
         return userClient.create(dto);
     }
 
     @PatchMapping("/{userId}")
     public ResponseEntity<Object> update(@PathVariable Long userId,
-                                         @Valid @RequestBody Object dto) {
+                                         @Valid @RequestBody ru.practicum.shareit.user.UserUpdateDto dto) {
         return userClient.update(userId, dto);
     }
 

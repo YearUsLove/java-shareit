@@ -1,6 +1,7 @@
 package ru.practicum.shareit.user;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.NotFoundException;
@@ -15,10 +16,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDto create(UserDto dto) {
-        if (repository.existsByEmail(dto.getEmail())) {
+        User user;
+        try {
+            user = repository.save(UserMapper.toUser(dto));
+        } catch (DataIntegrityViolationException e) {
             throw new ConflictException("Email already in use: " + dto.getEmail());
         }
-        User user = repository.save(UserMapper.toUser(dto));
         return UserMapper.toUserDto(user);
     }
 
