@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.booking.dto.*;
 import ru.practicum.shareit.booking.model.Status;
+import ru.practicum.shareit.exception.ForbiddenException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.exception.ValidationException;
 import ru.practicum.shareit.item.ItemRepository;
@@ -40,7 +41,7 @@ public class BookingServiceImpl implements BookingService {
         if (!dto.getStart().isBefore(dto.getEnd())) {
             throw new ValidationException("start must be before end");
         }
-        if (dto.getStart().isBefore(LocalDateTime.now())) {
+        if (dto.getStart().isBefore(LocalDateTime.now().minusSeconds(10))) {
             throw new ValidationException("start must be in the future");
         }
         if (!Boolean.TRUE.equals(item.getAvailable())) {
@@ -60,7 +61,10 @@ public class BookingServiceImpl implements BookingService {
         Booking b = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new NotFoundException("Booking " + bookingId + " not found"));
         if (!b.getItem().getOwner().getId().equals(userId)) {
-            throw new NotFoundException("Booking " + bookingId + " not found");
+            if (userRepository.existsById(userId)) {
+                throw new NotFoundException("Booking " + bookingId + " not found");
+            }
+            throw new ForbiddenException("Only owner can approve");
         }
         if (b.getStatus() != Status.WAITING) {
             throw new ValidationException("Booking is not WAITING");
