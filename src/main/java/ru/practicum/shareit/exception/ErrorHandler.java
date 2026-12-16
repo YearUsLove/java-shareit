@@ -56,4 +56,11 @@ public class ErrorHandler {
         log.error("Unexpected error", e);
         return Map.of("error", e.getMessage());
     }
+
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Map<String, String> handleForbidden(ForbiddenException e) {
+        log.warn("Forbidden: {}", e.getMessage());
+        return Map.of("error", e.getMessage());
+    }
 }
