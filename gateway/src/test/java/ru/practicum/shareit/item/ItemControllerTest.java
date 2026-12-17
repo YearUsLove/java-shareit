@@ -61,6 +61,24 @@ class ItemControllerTest {
     }
 
     @Test
+    void updateWithBlankNameShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(patch("/items/1")
+                        .header("X-Sharer-User-Id", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void updateWithBlankDescriptionShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(patch("/items/1")
+                        .header("X-Sharer-User-Id", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\" \"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void getByIdShouldForwardAndReturnResponse() throws Exception {
         when(itemClient.getById(1L, 1L)).thenReturn(ResponseEntity.ok(Map.of("id", 1, "name", "Drill")));
 

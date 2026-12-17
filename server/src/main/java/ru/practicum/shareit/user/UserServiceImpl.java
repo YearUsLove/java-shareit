@@ -20,9 +20,23 @@ public class UserServiceImpl implements UserService {
         try {
             user = repository.save(UserMapper.toUser(dto));
         } catch (DataIntegrityViolationException e) {
-            throw new ConflictException("Email already in use: " + dto.getEmail());
+            if (isUniqueConstraintViolation(e)) {
+                throw new ConflictException("Email already in use: " + dto.getEmail());
+            }
+            throw e;
         }
         return UserMapper.toUserDto(user);
+    }
+
+    private boolean isUniqueConstraintViolation(DataIntegrityViolationException e) {
+        Throwable cause = e;
+        while (cause != null) {
+            if (cause instanceof java.sql.SQLException sqlException) {
+                return "23505".equals(sqlException.getSQLState());
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     @Override

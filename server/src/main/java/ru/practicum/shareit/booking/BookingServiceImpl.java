@@ -35,15 +35,6 @@ public class BookingServiceImpl implements BookingService {
         Item item = itemRepository.findById(dto.getItemId())
                 .orElseThrow(() -> new NotFoundException("Item " + dto.getItemId() + " not found"));
 
-        if (dto.getStart() == null || dto.getEnd() == null) {
-            throw new ValidationException("start/end required");
-        }
-        if (!dto.getStart().isBefore(dto.getEnd())) {
-            throw new ValidationException("start must be before end");
-        }
-        if (dto.getStart().isBefore(LocalDateTime.now().minusSeconds(10))) {
-            throw new ValidationException("start must be in the future");
-        }
         if (!Boolean.TRUE.equals(item.getAvailable())) {
             throw new ValidationException("Item is not available");
         }

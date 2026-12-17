@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.practicum.shareit.booking.dto.BookingRequestDto;
 import ru.practicum.shareit.booking.dto.BookingState;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @RestController
@@ -19,6 +20,16 @@ public class BookingController {
     @PostMapping
     public ResponseEntity<Object> create(@RequestHeader(HEADER) Long userId,
                                          @Valid @RequestBody BookingRequestDto dto) {
+        if (dto.getStart() != null && dto.getEnd() != null) {
+            if (!dto.getStart().isBefore(dto.getEnd())) {
+                return ResponseEntity.status(400)
+                        .body(Map.of("error", "start must be before end"));
+            }
+            if (dto.getStart().isBefore(LocalDateTime.now().minusSeconds(10))) {
+                return ResponseEntity.status(400)
+                        .body(Map.of("error", "start must be in the future"));
+            }
+        }
         return bookingClient.create(userId, dto);
     }
 

@@ -6,6 +6,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
+import ru.practicum.shareit.item.dto.ItemUpdateDto;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/items")
@@ -23,7 +26,15 @@ public class ItemController {
     @PatchMapping("/{itemId}")
     public ResponseEntity<Object> update(@RequestHeader(HEADER) Long userId,
                                          @PathVariable Long itemId,
-                                         @RequestBody Object dto) {
+                                         @RequestBody ItemUpdateDto dto) {
+        if (dto.getName() != null && dto.getName().isBlank()) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", "Name cannot be blank"));
+        }
+        if (dto.getDescription() != null && dto.getDescription().isBlank()) {
+            return ResponseEntity.status(400)
+                    .body(Map.of("error", "Description cannot be blank"));
+        }
         return itemClient.update(userId, itemId, dto);
     }
 

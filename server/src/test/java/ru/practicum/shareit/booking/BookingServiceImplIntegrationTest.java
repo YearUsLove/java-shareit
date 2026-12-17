@@ -78,18 +78,6 @@ class BookingServiceImplIntegrationTest {
     }
 
     @Test
-    void createWithPastStartShouldThrowValidation() {
-        User owner = createUser("Owner", "owner@example.com");
-        User booker = createUser("Booker", "booker@example.com");
-        Item item = createItem(owner, "Drill", true);
-        LocalDateTime now = LocalDateTime.now();
-
-        assertThatThrownBy(() -> bookingService.create(booker.getId(),
-                new BookingRequestDto(item.getId(), now.minusDays(1), now.plusDays(1))))
-                .isInstanceOf(ValidationException.class);
-    }
-
-    @Test
     void createForUnavailableItemShouldThrowValidation() {
         User owner = createUser("Owner", "owner@example.com");
         User booker = createUser("Booker", "booker@example.com");

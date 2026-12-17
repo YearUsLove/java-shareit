@@ -39,9 +39,31 @@ class BookingControllerTest {
         mockMvc.perform(post("/bookings")
                         .header("X-Sharer-User-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"itemId\":1,\"start\":\"2026-12-17T10:00:00\",\"end\":\"2026-12-18T10:00:00\"}"))
+                        .content("{\"itemId\":1,\"start\":\"2030-01-01T10:00:00\",\"end\":\"2030-01-02T10:00:00\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("WAITING"));
+    }
+
+    @Test
+    void createWithEndBeforeStartShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(post("/bookings")
+                        .header("X-Sharer-User-Id", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"itemId\":1,\"start\":\"2030-01-02T10:00:00\",\"end\":\"2030-01-01T10:00:00\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(bookingClient, never()).create(anyLong(), any());
+    }
+
+    @Test
+    void createWithStartInPastShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(post("/bookings")
+                        .header("X-Sharer-User-Id", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"itemId\":1,\"start\":\"2020-01-01T10:00:00\",\"end\":\"2030-01-01T10:00:00\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(bookingClient, never()).create(anyLong(), any());
     }
 
     @Test

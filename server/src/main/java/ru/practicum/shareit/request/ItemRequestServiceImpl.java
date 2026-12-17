@@ -70,6 +70,7 @@ public class ItemRequestServiceImpl implements ItemRequestService {
                         .description(i.getDescription())
                         .available(i.getAvailable())
                         .requestId(req.getId())
+                        .ownerId(i.getOwner().getId())
                         .build())
                 .toList();
         return ItemRequestDto.builder()
